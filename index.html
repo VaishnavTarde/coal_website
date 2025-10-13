@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CoalNet Zero</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- LeafletJS for Maps -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <style>
+        /* Modern White & Faint Green Color Palette */
+        :root {
+            --bg-main: #fcfdfc;
+            --bg-accent: #f1f8f3;
+            --brand-primary: #34a853; /* A vibrant, modern green */
+            --brand-secondary: #2c8c43;
+            --text-dark: #202124;
+            --text-light: #5f6368;
+        }
+        .dark {
+            --bg-main: #1a1a1a;
+            --bg-accent: #242424;
+            --text-dark: #f1f1f1;
+            --text-light: #a9a9a9;
+        }
+        .bg-main { background-color: var(--bg-main); }
+        .bg-accent { background-color: var(--bg-accent); }
+        .bg-brand-primary { background-color: var(--brand-primary); }
+        .hover\:bg-brand-secondary:hover { background-color: var(--brand-secondary); }
+        .text-brand-primary { color: var(--brand-primary); }
+        .text-text-dark { color: var(--text-dark); }
+        .text-text-light { color: var(--text-light); }
+        .border-brand-primary { border-color: var(--brand-primary); }
+
+        .hero-bg {
+            background-image: url('https://images.unsplash.com/photo-1611270418597-a6c77f4b7271?q=80&w=1974&auto-format&fit=crop&ixlib=rb-4.0.3&ixlib=rb-4.0.3');
+            background-size: cover;
+            background-position: center;
+        }
+
+        .year-tab.active {
+            background-color: var(--brand-primary);
+            color: white;
+            box-shadow: 0 4px 14px 0 rgba(52, 168, 83, 0.39);
+        }
+        
+        /* Map container height */
+        #map { height: 100%; width: 100%; }
+        
+        /* Dark mode for map tiles */
+        .dark .leaflet-tile { filter: brightness(0.6) invert(1) contrast(3) hue-rotate(200deg) saturate(0.3) brightness(0.7); }
+    </style>
+</head>
+<body class="bg-main text-text-dark font-sans transition-colors duration-300">
+
+    <!-- Header -->
+    <header class="bg-white/80 dark:bg-black/50 backdrop-blur-lg sticky top-0 z-50 border-b border-gray-200 dark:border-gray-800">
+        <nav class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <a href="#" class="text-2xl font-bold text-brand-primary">CoalNet Zero</a>
+            <div class="flex items-center">
+                <div class="hidden md:flex space-x-8 items-center font-medium text-text-light mr-8">
+                    <a href="#features" class="hover:text-brand-primary transition-colors">Features</a>
+                    <a href="#data" class="hover:text-brand-primary transition-colors">Coal Data</a>
+                </div>
+                <button id="theme-toggle" class="p-2 rounded-full hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors">
+                    <svg id="theme-toggle-dark-icon" class="h-6 w-6 hidden" fill="currentColor" viewBox="0 0 20 20"><path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"></path></svg>
+                    <svg id="theme-toggle-light-icon" class="h-6 w-6 hidden" fill="currentColor" viewBox="0 0 20 20"><path d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zM4 11a1 1 0 100-2H3a1 1 0 100 2h1z" fill-rule="evenodd" clip-rule="evenodd"></path></svg>
+                </button>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <!-- Hero Section -->
+        <section id="home" class="relative hero-bg text-white h-[85vh] flex items-center justify-center">
+            <div class="absolute inset-0 bg-black/50"></div>
+            <div class="container mx-auto px-6 text-center relative">
+                <h1 class="text-4xl md:text-6xl font-extrabold mb-4 drop-shadow-lg">A Greener Future for Mining</h1>
+                <p class="mt-4 max-w-2xl mx-auto text-lg text-gray-200">
+                    Using AI to pave the way for carbon-neutral coal production in India.
+                </p>
+                 <a href="#data" class="mt-8 inline-block bg-brand-primary hover:bg-brand-secondary text-white font-bold py-3 px-10 rounded-full transition-all transform hover:scale-105 shadow-lg">
+                    Explore Data
+                </a>
+            </div>
+        </section>
+
+        <!-- Features Section -->
+        <section id="features" class="py-24 bg-white dark:bg-bg-main">
+            <div class="container mx-auto px-6">
+                <div class="text-center mb-16">
+                    <h2 class="text-4xl font-bold text-black dark:text-text-dark">Modern Solutions for a Core Industry</h2>
+                    <p class="mt-4 text-lg max-w-2xl mx-auto text-text-light">Simple, powerful, and data-driven.</p>
+                </div>
+                 <div class="grid md:grid-cols-3 gap-10">
+                    <div class="text-center">
+                        <div class="flex items-center justify-center h-16 w-16 rounded-full bg-accent mx-auto mb-4">
+                           <svg class="h-8 w-8 text-brand-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M12 6V4m0 16v-2M8 12a4 4 0 118 0 4 4 0 01-8 0z"/></svg>
+                        </div>
+                        <h3 class="text-xl font-semibold text-text-dark mb-2">AI-Powered Prediction</h3>
+                        <p class="text-text-light">Forecast emissions and simulate reduction pathways with high accuracy.</p>
+                    </div>
+                    <div class="text-center">
+                        <div class="flex items-center justify-center h-16 w-16 rounded-full bg-accent mx-auto mb-4">
+                           <svg class="h-8 w-8 text-brand-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h7"/></svg>
+                        </div>
+                        <h3 class="text-xl font-semibold text-text-dark mb-2">Interactive Dashboards</h3>
+                        <p class="text-text-light">Visualize complex data in real-time to make informed decisions quickly.</p>
+                    </div>
+                    <div class="text-center">
+                         <div class="flex items-center justify-center h-16 w-16 rounded-full bg-accent mx-auto mb-4">
+                           <svg class="h-8 w-8 text-brand-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                        </div>
+                        <h3 class="text-xl font-semibold text-text-dark mb-2">Compliance Reporting</h3>
+                        <p class="text-text-light">Generate auditable PDF and CSV reports that align with national goals.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Interactive Coal Data Section -->
+        <section id="data" class="py-24 bg-accent">
+            <div class="container mx-auto px-6">
+                <div class="text-center mb-12">
+                    <h2 class="text-4xl font-bold text-text-dark">Coal Production in India</h2>
+                    <p class="mt-4 text-lg max-w-2xl mx-auto text-text-light">Select a year, then click a state to see its major coalfields on a map.</p>
+                </div>
+
+                <div id="year-tabs" class="flex flex-wrap justify-center gap-3 mb-10"></div>
+                <div id="data-display" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div id="initial-message" class="col-span-full text-center text-text-light py-10">
+                        <p>Please select a year to display data.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+    
+    <!-- Map Modal -->
+    <div id="map-modal" class="hidden fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-gray-900 rounded-lg shadow-2xl w-full max-w-4xl h-[80vh] flex flex-col relative">
+            <button id="close-modal" class="absolute top-2 right-2 text-gray-500 hover:text-black dark:hover:text-white z-10 text-4xl font-bold">&times;</button>
+            <div id="map" class="rounded-lg"></div>
+        </div>
+    </div>
+
+
+    <!-- Footer -->
+    <footer class="bg-white dark:bg-bg-main py-8 border-t border-gray-200 dark:border-gray-800">
+        <div class="container mx-auto px-6 text-center text-text-light">
+            <p>&copy; 2025 CoalNet Zero. Driving sustainable innovation.</p>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // --- THEME TOGGLE LOGIC ---
+            const themeToggleBtn = document.getElementById('theme-toggle');
+            const darkIcon = document.getElementById('theme-toggle-dark-icon');
+            const lightIcon = document.getElementById('theme-toggle-light-icon');
+
+            if (localStorage.getItem('color-theme') === 'dark' || (!('color-theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                lightIcon.classList.add('hidden');
+                darkIcon.classList.remove('hidden');
+                document.documentElement.classList.add('dark');
+            } else {
+                darkIcon.classList.add('hidden');
+                lightIcon.classList.remove('hidden');
+                document.documentElement.classList.remove('dark');
+            }
+
+            themeToggleBtn.addEventListener('click', function() {
+                darkIcon.classList.toggle('hidden');
+                lightIcon.classList.toggle('hidden');
+                if (localStorage.getItem('color-theme')) {
+                    if (localStorage.getItem('color-theme') === 'light') {
+                        document.documentElement.classList.add('dark');
+                        localStorage.setItem('color-theme', 'dark');
+                    } else {
+                        document.documentElement.classList.remove('dark');
+                        localStorage.setItem('color-theme', 'light');
+                    }
+                } else {
+                    if (document.documentElement.classList.contains('dark')) {
+                        document.documentElement.classList.remove('dark');
+                        localStorage.setItem('color-theme', 'light');
+                    } else {
+                        document.documentElement.classList.add('dark');
+                        localStorage.setItem('color-theme', 'dark');
+                    }
+                }
+            });
+
+
+            // --- INTERACTIVE MAP & DATA LOGIC ---
+            const miningData = {
+                '2015': [
+                    { state: 'Jharkhand', mines: 'Jharia, Bokaro, North Karanpura', coords: [23.8, 85.9], zoom: 8, markers: [{pos:[23.75, 86.42], name: "Jharia"}, {pos:[23.78, 85.87], name: "Bokaro"}] },
+                    { state: 'Odisha', mines: 'Talcher, Ib Valley', coords: [21.5, 84.0], zoom: 7, markers: [{pos:[20.95, 85.22], name: "Talcher"}, {pos:[21.82, 83.92], name: "Ib Valley"}] },
+                    { state: 'Chhattisgarh', mines: 'Korba, Mand-Raigarh', coords: [22.0, 82.5], zoom: 7, markers: [{pos:[22.35, 82.68], name: "Korba"}, {pos:[22.05, 83.40], name: "Mand-Raigarh"}] },
+                    { state: 'West Bengal', mines: 'Raniganj Coalfield', coords: [23.7, 87.0], zoom: 9, markers: [{pos:[23.61, 87.12], name: "Raniganj"}] }
+                ],
+                '2016': [
+                    { state: 'Odisha', mines: 'Talcher, Ib Valley, MCL Mines', coords: [21.5, 84.0], zoom: 7, markers: [{pos:[20.95, 85.22], name: "Talcher"}, {pos:[21.82, 83.92], name: "Ib Valley"}] },
+                    { state: 'Jharkhand', mines: 'North Karanpura, Rajmahal', coords: [24.2, 86.5], zoom: 7, markers: [{pos:[23.83, 85.24], name: "North Karanpura"}, {pos:[25.04, 87.83], name: "Rajmahal"}] },
+                    { state: 'Chhattisgarh', mines: 'Gevra, Dipka (SECL Mines)', coords: [22.3, 82.6], zoom: 9, markers: [{pos:[22.36, 82.54], name: "Gevra"}, {pos:[22.32, 82.61], name: "Dipka"}] },
+                    { state: 'Madhya Pradesh', mines: 'Singrauli Coalfield', coords: [24.2, 82.6], zoom: 9, markers: [{pos:[24.20, 82.67], name: "Singrauli"}] }
+                ],
+                '2017': [
+                    { state: 'Chhattisgarh', mines: 'Korba, Gevra, Kusmunda', coords: [22.3, 82.6], zoom: 9, markers: [{pos:[22.35, 82.68], name: "Korba"}, {pos:[22.36, 82.54], name: "Gevra"}, {pos:[22.38, 82.69], name: "Kusmunda"}] },
+                    { state: 'Odisha', mines: 'Mahanadi Coalfields (MCL)', coords: [21.2, 84.5], zoom: 7, markers: [{pos:[20.95, 85.22], name: "Talcher"}] },
+                    { state: 'Jharkhand', mines: 'Jharia, Central Coalfields (CCL)', coords: [23.7, 86.0], zoom: 8, markers: [{pos:[23.75, 86.42], name: "Jharia"}] },
+                    { state: 'Telangana', mines: 'Singareni Collieries (SCCL)', coords: [17.8, 80.5], zoom: 8, markers: [{pos:[17.51, 80.28], name: "Singareni"}] }
+                ],
+                '2018': [
+                    { state: 'Odisha', mines: 'Talcher, Mahanadi Coalfields', coords: [21.5, 84.0], zoom: 7, markers: [{pos:[20.95, 85.22], name: "Talcher"}] },
+                    { state: 'Chhattisgarh', mines: 'SECL Mines (Gevra, Dipka)', coords: [22.3, 82.6], zoom: 9, markers: [{pos:[22.36, 82.54], name: "Gevra"}, {pos:[22.32, 82.61], name: "Dipka"}] },
+                    { state: 'Jharkhand', mines: 'Bokaro, Ramgarh', coords: [23.7, 85.6], zoom: 8, markers: [{pos:[23.78, 85.87], name: "Bokaro"}, {pos:[23.63, 85.51], name: "Ramgarh"}] },
+                    { state: 'Madhya Pradesh', mines: 'Northern Coalfields (NCL)', coords: [24.2, 82.6], zoom: 9, markers: [{pos:[24.20, 82.67], name: "Singrauli"}] }
+                ],
+                '2019': [
+                    { state: 'Chhattisgarh', mines: 'Korba, Mand-Raigarh', coords: [22.0, 82.5], zoom: 7, markers: [{pos:[22.35, 82.68], name: "Korba"}, {pos:[22.05, 83.40], name: "Mand-Raigarh"}] },
+                    { state: 'Jharkhand', mines: 'Dhanbad, Hazaribagh', coords: [23.9, 85.8], zoom: 8, markers: [{pos:[23.79, 86.44], name: "Dhanbad"}, {pos:[23.99, 85.36], name: "Hazaribagh"}] },
+                    { state: 'Odisha', mines: 'Angul district (Talcher)', coords: [20.95, 85.22], zoom: 9, markers: [{pos:[20.95, 85.22], name: "Talcher"}] },
+                    { state: 'West Bengal', mines: 'Asansol, Raniganj', coords: [23.65, 87.0], zoom: 9, markers: [{pos:[23.68, 86.97], name: "Asansol"}, {pos:[23.61, 87.12], name: "Raniganj"}] }
+                ],
+                '2020': [
+                    { state: 'Odisha', mines: 'Mahanadi Coalfields (MCL)', coords: [21.2, 84.5], zoom: 7, markers: [{pos:[20.95, 85.22], name: "Talcher"}] },
+                    { state: 'Chhattisgarh', mines: 'South Eastern Coalfields (SECL)', coords: [22.0, 82.0], zoom: 7, markers: [{pos:[22.35, 82.68], name: "Korba"}] },
+                    { state: 'Jharkhand', mines: 'Central Coalfields (CCL), BCCL', coords: [23.7, 85.8], zoom: 8, markers: [{pos:[23.67, 85.33], name: "Ranchi (CCL HQ)"}] },
+                    { state: 'Madhya Pradesh', mines: 'Singrauli, Sohagpur', coords: [23.7, 81.8], zoom: 7, markers: [{pos:[24.20, 82.67], name: "Singrauli"}, {pos:[23.21, 81.36], name: "Sohagpur"}] }
+                ],
+                '2021': [
+                    { state: 'Chhattisgarh', mines: 'Gevra, Dipka, Kusmunda', coords: [22.3, 82.6], zoom: 9, markers: [{pos:[22.36, 82.54], name: "Gevra"}, {pos:[22.32, 82.61], name: "Dipka"}, {pos:[22.38, 82.69], name: "Kusmunda"}] },
+                    { state: 'Odisha', mines: 'Garjanbahal, Lakhanpur', coords: [21.7, 83.8], zoom: 9, markers: [{pos:[21.78, 83.85], name: "Garjanbahal"}, {pos:[21.78, 83.78], name: "Lakhanpur"}] },
+                    { state: 'Madhya Pradesh', mines: 'Northern Coalfields (NCL)', coords: [24.2, 82.6], zoom: 9, markers: [{pos:[24.20, 82.67], name: "Singrauli"}] },
+                    { state: 'Jharkhand', mines: 'Amrapali, Chandragupta', coords: [23.7, 84.7], zoom: 9, markers: [{pos:[23.69, 84.97], name: "Amrapali"}] }
+                ],
+                '2022': [
+                    { state: 'Odisha', mines: 'Talcher, Ib Valley, Siarmal', coords: [21.5, 84.0], zoom: 7, markers: [{pos:[20.95, 85.22], name: "Talcher"}, {pos:[21.82, 83.92], name: "Ib Valley"}] },
+                    { state: 'Chhattisgarh', mines: 'Korba, Parsa East, Kete Basan', coords: [22.5, 82.5], zoom: 8, markers: [{pos:[22.35, 82.68], name: "Korba"}] },
+                    { state: 'Jharkhand', mines: 'Chatti-Bariatu, Kerandari', coords: [23.9, 85.1], zoom: 9, markers: [{pos:[23.95, 85.25], name: "Chatti-Bariatu"}] },
+                    { state: 'Telangana', mines: 'Naini, Kothagudem', coords: [17.8, 80.5], zoom: 8, markers: [{pos:[17.55, 80.62], name: "Kothagudem"}] }
+                ],
+                 '2023': [
+                    { state: 'Odisha', mines: 'Mahanadi Coalfields (leading producer)', coords: [21.5, 84.0], zoom: 7, markers: [{pos:[20.95, 85.22], name: "Talcher"}] },
+                    { state: 'Chhattisgarh', mines: 'SECL Mines (continued expansion)', coords: [22.0, 82.0], zoom: 7, markers: [{pos:[22.35, 82.68], name: "Korba"}] },
+                    { state: 'Jharkhand', mines: 'Commercial mining blocks active', coords: [23.8, 85.5], zoom: 7, markers: [{pos:[23.75, 86.42], name: "Jharia"}] },
+                    { state: 'Madhya Pradesh', mines: 'Singrauli, NCL operations', coords: [24.0, 80.0], zoom: 6, markers: [{pos:[24.20, 82.67], name: "Singrauli"}] }
+                ],
+                '2024': [
+                    { state: 'Odisha', mines: 'Focus on increasing MCL output', coords: [21.5, 84.0], zoom: 7, markers: [{pos:[20.95, 85.22], name: "Talcher"}] },
+                    { state: 'Chhattisgarh', mines: 'New projects in Mand-Raigarh', coords: [22.0, 83.0], zoom: 8, markers: [{pos:[22.05, 83.40], name: "Mand-Raigarh"}] },
+                    { state: 'Jharkhand', mines: 'Auctioned commercial mines operational', coords: [23.8, 85.5], zoom: 7, markers: [] },
+                    { state: 'West Bengal', mines: 'Deocha-Pachami block development', coords: [24.3, 87.5], zoom: 9, markers: [{pos:[24.32, 87.58], name: "Deocha-Pachami"}] }
+                ],
+                '2025': [
+                    { state: 'Odisha', mines: 'Projected leader in national production', coords: [21.5, 84.0], zoom: 7, markers: [{pos:[20.95, 85.22], name: "Talcher"}] },
+                    { state: 'Chhattisgarh', mines: 'Expansion of existing SECL mines', coords: [22.0, 82.0], zoom: 7, markers: [{pos:[22.35, 82.68], name: "Korba"}] },
+                    { state: 'Jharkhand', mines: 'Ramping up commercial mine output', coords: [23.8, 85.5], zoom: 7, markers: [] },
+                    { state: 'Madhya Pradesh', mines: 'Modernization of NCL mines', coords: [24.0, 80.0], zoom: 6, markers: [{pos:[24.20, 82.67], name: "Singrauli"}] }
+                ]
+            };
+            
+            const yearTabsContainer = document.getElementById('year-tabs');
+            const dataDisplayContainer = document.getElementById('data-display');
+            const initialMessage = document.getElementById('initial-message');
+            const modal = document.getElementById('map-modal');
+            const closeModalBtn = document.getElementById('close-modal');
+            let map = null;
+
+            // Generate year tabs
+            for (let year = 2015; year <= 2025; year++) { 
+                 if (!miningData[year]) continue; // Skip years without data
+                const yearButton = document.createElement('button');
+                yearButton.textContent = year;
+                yearButton.dataset.year = year;
+                yearButton.className = 'year-tab px-5 py-2 rounded-full font-semibold text-sm transition-all duration-300 ease-in-out';
+                yearTabsContainer.appendChild(yearButton);
+            }
+
+            // Function to display data cards for a year
+            function displayYearData(year) {
+                const yearData = miningData[year];
+                dataDisplayContainer.innerHTML = '';
+                if (yearData) {
+                    yearData.forEach((item, index) => {
+                        const card = document.createElement('div');
+                        card.className = 'bg-white dark:bg-gray-800 p-6 rounded-lg shadow-md border border-gray-200 dark:border-gray-700 cursor-pointer hover:shadow-xl hover:-translate-y-1 transition-all';
+                        card.innerHTML = `<h3 class="font-bold text-lg text-brand-primary mb-2">${item.state}</h3><p class="text-text-light">${item.mines}</p>`;
+                        card.addEventListener('click', () => showMap(year, index));
+                        dataDisplayContainer.appendChild(card);
+                    });
+                }
+            }
+
+            // Year tab click listener
+            yearTabsContainer.addEventListener('click', function(e) {
+                if (e.target.classList.contains('year-tab')) {
+                    if (initialMessage) initialMessage.style.display = 'none';
+                    const allTabs = yearTabsContainer.querySelectorAll('.year-tab');
+                    allTabs.forEach(tab => tab.classList.remove('active'));
+                    e.target.classList.add('active');
+                    const selectedYear = e.target.dataset.year;
+                    displayYearData(selectedYear);
+                }
+            });
+
+            // Function to show map modal
+            function showMap(year, index) {
+                const item = miningData[year][index];
+                modal.classList.remove('hidden');
+
+                if (map) {
+                    map.remove(); // Remove previous map instance
+                }
+                
+                map = L.map('map').setView(item.coords, item.zoom);
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+                }).addTo(map);
+
+                item.markers.forEach(marker => {
+                    L.marker(marker.pos).addTo(map)
+                        .bindPopup(`<b>${marker.name}</b><br>${item.state}`)
+                        .openPopup();
+                });
+            }
+
+            // Modal close functionality
+            closeModalBtn.addEventListener('click', () => modal.classList.add('hidden'));
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) {
+                    modal.classList.add('hidden');
+                }
+            });
+
+            // Set a default year to be active
+            const defaultYearTab = yearTabsContainer.querySelector('[data-year="2023"]');
+            if (defaultYearTab) {
+                defaultYearTab.click();
+            }
+        });
+    </script>
+</body>
+</html>
+
